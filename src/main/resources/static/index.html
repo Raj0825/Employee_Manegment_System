@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>EMS Dashboard</title>
+<link rel="stylesheet" href="css/style.css"></head><body>
+<div class="layout">
+  <div class="sidebar"><h3>EMS Admin</h3>
+    <a data-tab="employees">Employees</a><a data-tab="departments">Departments</a><a data-tab="tasks">Tasks</a>
+  </div>
+  <div class="main">
+    <div class="topbar"><h2 id="pageTitle"></h2><div><span id="who"></span> <button class="gray sm" onclick="logout()">Logout</button></div></div>
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <div class="head"><b id="tblTitle"></b><button id="addBtn" onclick="openForm()">+ Add</button></div>
+      <table><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+<div class="modal" id="modal"><div class="card">
+  <h3 id="formTitle"></h3><form id="form" onsubmit="save(event)"></form>
+  <div class="error" id="formErr"></div>
+  <button form="form">Save</button> <button class="gray" onclick="closeForm()">Cancel</button>
+</div></div>
+<script src="js/app.js"></script></body></html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>EMS Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .tabs{display:flex;margin-bottom:18px;border-bottom:2px solid #e5e7eb}
+        .tabs button{flex:1;background:none;color:#64748b;border-radius:0;border-bottom:3px solid transparent;margin-bottom:-2px}
+        .tabs button.active{color:#2563eb;border-bottom-color:#2563eb}
+        .tabs button:hover{background:#f1f5f9}
+        .hint{font-size:12px;color:#64748b;margin-top:12px}
+    </style></head><body>
+<div class="login-wrap"><div class="card">
+    <h2>Employee Management</h2>
+    <div class="tabs">
+        <button type="button" id="tabLogin" class="active" onclick="setMode('login')">Login</button>
+        <button type="button" id="tabReg" onclick="setMode('register')">Register</button>
+    </div>
+    <form id="authForm" onsubmit="submitForm(event)">
+        <label>Username</label><input id="u" autocomplete="username" required autofocus>
+        <label>Password</label><input id="p" type="password" autocomplete="current-password" required>
+        <div id="confirmBox" style="display:none">
+            <label>Confirm Password</label><input id="p2" type="password" autocomplete="new-password">
+        </div>
+        <div class="error" id="err"></div>
+        <button id="submitBtn" style="width:100%">Login</button>
+    </form>
+    <div class="hint" id="hint">Registered accounts get read-only (Employee) access.</div>
+</div></div>
+<script>
+    // Already logged in -> go straight to dashboard
+    if (localStorage.getItem('token')) location.replace('index.html');
+
+    let mode = 'login';
+    function setMode(m) {
+      mode = m; err.textContent = '';
+      tabLogin.classList.toggle('active', m === 'login');
+      tabReg.classList.toggle('active', m === 'register');
+      confirmBox.style.display = m === 'register' ? '' : 'none';
+      p2.required = m === 'register';
+      p.autocomplete = m === 'register' ? 'new-password' : 'current-password';
+      submitBtn.textContent = m === 'register' ? 'Create Account' : 'Login';
+    }
+
+    async function submitForm(e) {
+      e.preventDefault(); err.textContent = '';
+      if (mode === 'register' && p.value !== p2.value) { err.textContent = 'Passwords do not match'; return; }
+      submitBtn.disabled = true;
+      try {
+        const r = await fetch('/api/auth/' + mode, { method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u.value.trim(), password: p.value }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { err.textContent = d.error || 'Something went wrong'; return; }
+        localStorage.setItem('token', d.token);
+        localStorage.setItem('role', d.role);
+        localStorage.setItem('username', d.username);
+        location.href = 'index.html';   // redirect to dashboard
+      } catch (x) { err.textContent = 'Cannot reach server'; }
+      finally { submitBtn.disabled = false; }
+    }
+</script></body></html>
